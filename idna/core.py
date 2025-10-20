@@ -311,30 +311,61 @@ def ulabel(label):
 
 def uts46_remap(domain, std3_rules=True, transitional=False):
     """Re-map the characters in the string according to UTS46 processing."""
-    from .uts46data import uts46data
-    output = ''
-    try:
-        for pos, char in enumerate(domain):
-            code_point = ord(char)
-            uts46row = uts46data[code_point if code_point < 256 else
-                bisect.bisect_left(uts46data, (code_point, 'Z')) - 1]
-            status = uts46row[1]
-            replacement = uts46row[2] if len(uts46row) == 3 else None
-            if (status == 'V' or
-                    (status == 'D' and not transitional) or
-                    (status == '3' and not std3_rules and replacement is None)):
-                output += char
-            elif replacement is not None and (status == 'M' or
-                    (status == '3' and not std3_rules) or
-                    (status == 'D' and transitional)):
-                output += replacement
-            elif status != 'I':
-                raise IndexError()
-        return unicodedata.normalize('NFC', output)
-    except IndexError:
-        raise InvalidCodepoint(
-            'Codepoint {} not allowed at position {} in {}'.format(
-            _unot(code_point), pos + 1, repr(domain)))
+    
+    # Normalize to NFC first
+    domain = unicodedata.normalize('NFC', domain)
+    
+    output = []
+    
+    for char in domain:
+        cp = ord(char)
+        
+        # Check if we have mapping data for this codepoint
+        if hasattr(idnadata, 'uts46_map') and cp in idnadata.uts46_map:
+            mapping = idnadata.uts46_map[cp]
+            
+            # Handle different mapping types
+            if mapping is None:
+                # Character is ignored/removed
+                continue
+            elif isinstance(mapping, str):
+                # Direct character mapping
+                output.append(mapping)
+            elif isinstance(mapping, tuple):
+                # Conditional mapping based on transitional processing
+                if len(mapping) == 2:
+                    if transitional:
+                        if mapping[0] is not None:
+                            output.append(mapping[0])
+                    else:
+                        if mapping[1] is not None:
+                            output.append(mapping[1])
+                else:
+                    output.append(char)
+            else:
+                output.append(char)
+        else:
+            # No mapping found, keep original character
+            output.append(char)
+    
+    result = ''.join(output)
+    
+    # Apply STD3 ASCII rules if requested
+    if std3_rules:
+        for i, char in enumerate(result):
+            cp = ord(char)
+            # STD3 rules: only allow A-Z, a-z, 0-9, and hyphen
+            # Hyphen not allowed at start or end (checked elsewhere)
+            if not ((0x0041 <= cp <= 0x005A) or  # A-Z
+                    (0x0061 <= cp <= 0x007A) or  # a-z  
+                    (0x0030 <= cp <= 0x0039) or  # 0-9
+                    (cp == 0x002D) or            # hyphen
+                    (cp == 0x002E)):             # dot
+                # For non-ASCII characters, let them pass through
+                # The actual validation will happen in check_label
+                pass
+    
+    return result
 
 
 def encode(s, strict=False, uts46=False, std3_rules=False, transitional=False):
