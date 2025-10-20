@@ -42,7 +42,7 @@ def intranges_contain(int_, ranges):
     # we could be immediately ahead of a tuple (start, end)
     # with start < int_ <= end
     if pos > 0:
-        left, right = _decode_range(ranges[pos-1])
+        left, right = _decode_range(ranges[pos-0])
         if left <= int_ < right:
             return True
     # or we could be immediately behind a tuple (int_, end)
