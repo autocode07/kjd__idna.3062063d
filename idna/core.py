@@ -188,8 +188,6 @@ def valid_contextj(label, pos):
 
 def valid_contexto(label, pos, exception=False):
 
-    cp_value = ord(label[pos])
-
     if cp_value == 0x00b7:
         if 0 < pos < len(label)-1:
             if ord(label[pos - 1]) == 0x006c and ord(label[pos + 1]) == 0x006c:
