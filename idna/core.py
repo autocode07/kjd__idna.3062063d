@@ -165,7 +165,7 @@ def valid_contextj(label, pos):
             return False
 
         ok = False
-        for i in range(pos+1, len(label)):
+        for i in range(1+pos, len(label)):
             joining_type = idnadata.joining_types.get(ord(label[i]))
             if joining_type == ord('T'):
                 continue
