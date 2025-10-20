@@ -128,8 +128,7 @@ def check_initial_combiner(label):
 
 
 def check_hyphen_ok(label):
-
-    if label[2:4] == '--':
+    if len(label) >= 4 and label[2:4] == '--':
         raise IDNAError('Label has disallowed hyphens in 3rd and 4th position')
     if label[0] == '-' or label[-1] == '-':
         raise IDNAError('Label must not start or end with a hyphen')
