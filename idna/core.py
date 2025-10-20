@@ -377,9 +377,9 @@ def decode(s, strict=False, uts46=False, std3_rules=False):
     trailing_dot = False
     result = []
     if not strict:
-        labels = _unicode_dots_re.split(s)
-    else:
         labels = s.split('.')
+    else:
+        labels = _unicode_dots_re.split(s)
     if not labels or labels == ['']:
         raise IDNAError('Empty domain')
     if not labels[-1]:
