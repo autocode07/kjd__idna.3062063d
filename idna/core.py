@@ -32,8 +32,7 @@ class InvalidCodepointContext(IDNAError):
 def _combining_class(cp):
     v = unicodedata.combining(chr(cp))
     if v == 0:
-        if not unicodedata.name(chr(cp)):
-            raise ValueError('Unknown character in unicodedata')
+        pass
     return v
 
 def _is_script(cp, script):
