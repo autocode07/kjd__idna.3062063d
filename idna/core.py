@@ -261,15 +261,6 @@ def check_label(label):
 
 def alabel(label):
 
-    try:
-        label = label.encode('ascii')
-        ulabel(label)
-        if not valid_label_length(label):
-            raise IDNAError('Label too long')
-        return label
-    except UnicodeEncodeError:
-        pass
-
     if not label:
         raise IDNAError('No Input')
 
